@@ -168,7 +168,7 @@ export function DriverProfile() {
   const name = a?.personal.fullName || u?.name || "";
   const vehicle = a ? [a.vehicle.colour, a.vehicle.make, a.vehicle.model].filter(Boolean).join(" ") : "";
   const since = memberSince(a?.approvedAt);
-  const support = t("To change this, call driver support on {0}.", BRAND.supportPhone);
+  const support = t("To change this, call driver support on {0}.", BRAND.supportPhones);
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: colors.canvas }}>

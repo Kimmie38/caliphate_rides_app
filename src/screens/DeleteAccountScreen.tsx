@@ -77,7 +77,7 @@ export function DeleteAccountScreen({ back, beforeSignOut }: { back: "/settings"
           <View style={{ flexDirection: "row", gap: 12, padding: 14, borderRadius: 18, backgroundColor: colors.dangerSoft }}>
             <Icon name="wallet" size={22} color={colors.danger} />
             <Txt style={{ flex: 1, color: colors.danger }}>
-              {t("You have {0} in your wallet. It will be lost. Use it on a ride first, or call {1} to ask about it.", formatNaira(wallet), BRAND.supportPhone)}
+              {t("You have {0} in your wallet. It will be lost. Use it on a ride first, or call {1} to ask about it.", formatNaira(wallet), BRAND.supportPhones)}
             </Txt>
           </View>
         ) : null}

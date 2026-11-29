@@ -12,9 +12,9 @@ const PHOTOS_WHY = "Caliphate Rides lets drivers choose photos of their licence 
 const config: ExpoConfig = {
   name: "Caliphate Rides",
   owner: "caliphate_rides",
-  slug: "caliphaterides",
+  slug: "caliphate-rides",
   // Links this folder to the project on expo.dev (EAS can't write it into a .ts config itself).
-  extra: { eas: { projectId: "845788a0-8356-44b6-a3e8-45bb4bc05583" } },
+  extra: { eas: { projectId: "67bfcf67-c1bf-4021-b7ad-60c635608ccb" } },
   scheme: "caliphaterides",
   version: "1.0.0",
   orientation: "portrait",

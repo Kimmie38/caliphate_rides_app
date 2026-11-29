@@ -195,7 +195,7 @@ function SupportNote({ phoneName }: { phoneName?: string }) {
   return (
     <View style={{ gap: 6, padding: 14, borderRadius: 18, backgroundColor: colors.greenSoft }}>
       <Txt variant="bodyStrong">{phoneName ? t("This number is set up on a {0}", phoneName) : t("This number is already used on another phone")}</Txt>
-      <Txt>{t("To keep your account safe, call support on {0}. We'll call your number back and read you the code.", BRAND.supportPhone)}</Txt>
+      <Txt>{t("To keep your account safe, call support on {0}. We'll call your number back and read you the code.", BRAND.supportPhones)}</Txt>
     </View>
   );
 }

@@ -4,5 +4,7 @@ export const BRAND = {
   wordmark: "caliphate rides",
   tagline: "Rides across Sokoto",
   city: "Sokoto",
-  supportPhone: "+234 800 000 0000",
+  supportPhone: "07048223500",
+  supportPhoneAlt: "08091379774",
+  supportPhones: "07048223500 / 08091379774",
 } as const;

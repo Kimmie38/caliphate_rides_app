@@ -76,7 +76,7 @@ export default function Account() {
           onPress={() => appAlert(t("Payout account"), t("To change your payout account, call support. We verify bank changes to protect your earnings."))} />
       </Group>
       <Group>
-        <SettingRow icon="help" tone="mosque" title={t("Help")} detail={t("Call driver support on {0}", BRAND.supportPhone)} onPress={() => Linking.openURL(`tel:${BRAND.supportPhone.replace(/\s/g, "")}`)} />
+        <SettingRow icon="help" tone="mosque" title={t("Help")} detail={t("Call driver support on {0}", BRAND.supportPhones)} onPress={() => Linking.openURL(`tel:${BRAND.supportPhone}`)} />
         {ENV.useMock ? (
           <SettingRow icon="refresh" tone="transport" title={t("Start sign-up again")} detail={t("Sample mode only: clears your sample application")}
             onPress={() => appAlert(t("Start again?"), t("This clears your sample application so you can go through sign-up again."), [

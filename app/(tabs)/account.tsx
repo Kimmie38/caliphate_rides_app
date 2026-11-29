@@ -75,7 +75,7 @@ export default function Account() {
         <SettingRow icon="people" title={t("Trusted contacts")} tone="health" detail={t("Family who can follow your trips live")} onPress={() => appAlert(t("Trusted contacts"), t("Adding contacts arrives with the backend. For now, use Share trip during a ride."))} />
       </Group>
       <Group>
-        <SettingRow icon="help" title={t("Help")} tone="mosque" detail={t("Call support on {0}", BRAND.supportPhone)} onPress={() => Linking.openURL(`tel:${BRAND.supportPhone.replace(/\s/g, "")}`)} />
+        <SettingRow icon="help" title={t("Help")} tone="mosque" detail={t("Call support on {0}", BRAND.supportPhones)} onPress={() => Linking.openURL(`tel:${BRAND.supportPhone}`)} />
         <SettingRow icon="logout" title={t("Log out")} danger onPress={logOut} />
       </Group>
 

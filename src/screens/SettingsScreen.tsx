@@ -1,17 +1,22 @@
 import Constants from "expo-constants";
-import React from "react";
-import { Linking, Pressable, ScrollView, View } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import React, { useEffect, useState } from "react";
+import { Linking, Pressable, ScrollView, Switch, View, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
+import { appAlert } from "../components/AppAlert";
 import { Icon } from "../components/Icon";
 import { IconButton, Segmented, SettingRow, tap, Txt } from "../components/ui";
 import { Card, Group } from "../components/visual";
 import { BRAND } from "../config/brand";
 import { LANGS, t, useI18n, type Lang } from "../i18n";
 import { goBack } from "../lib/nav";
+import { disableRideReminders, enableRideReminders } from "../lib/rideReminders";
 import { router } from "expo-router";
 import { useTheme, type ThemeMode } from "../theme/ThemeProvider";
 import { fonts } from "../theme/tokens";
+
+const RIDE_REMINDERS_KEY = "cr.ride-reminders";
 
 /** A phrase in each language, so people who can't read one of them still recognise their own. */
 const SAMPLE: Record<Lang, { greeting: string; line: string }> = {
@@ -26,6 +31,56 @@ export function SettingsScreen({ who, back }: { who: "rider" | "driver"; back: "
   const { lang, setLang } = useI18n();
   const { mode, setMode } = useTheme();
   const version = Constants.expoConfig?.version ?? "";
+  const [rideRemindersEnabled, setRideRemindersEnabled] = useState(false);
+  const [rideRemindersReady, setRideRemindersReady] = useState(false);
+  const [rideRemindersBusy, setRideRemindersBusy] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    AsyncStorage.getItem(RIDE_REMINDERS_KEY)
+      .then((value) => { if (active) setRideRemindersEnabled(value === "true"); })
+      .catch((error) => {
+        console.warn("[ride reminders] couldn't load reminder preference:", error);
+        if (active) appAlert(t("Couldn't load reminder settings"), t("Please close Settings and try again."));
+      })
+      .finally(() => { if (active) setRideRemindersReady(true); });
+    return () => { active = false; };
+  }, []);
+
+  const toggleRideReminders = async (enabled: boolean) => {
+    if (!rideRemindersReady || rideRemindersBusy) return;
+    setRideRemindersBusy(true);
+    try {
+      if (enabled) {
+        if (!(await enableRideReminders())) {
+          appAlert(
+            t("Notifications are off"),
+            t("Allow notifications for Caliphate Rides to receive ride reminders."),
+            [
+              { text: t("Open settings"), onPress: () => { Linking.openSettings().catch((error) => console.warn("[ride reminders] couldn't open notification settings:", error)); } },
+              { text: t("Not now"), style: "cancel" },
+            ],
+            { icon: "bell" },
+          );
+          return;
+        }
+        await AsyncStorage.setItem(RIDE_REMINDERS_KEY, "true");
+      } else {
+        if (!(await disableRideReminders())) {
+          appAlert(t("Couldn't turn off reminders"), t("Please try again."));
+          return;
+        }
+        await AsyncStorage.removeItem(RIDE_REMINDERS_KEY);
+      }
+      setRideRemindersEnabled(enabled);
+    } catch (error) {
+      if (enabled) await disableRideReminders();
+      console.warn("[ride reminders] couldn't save reminder preference:", error);
+      appAlert(t("Couldn't save reminder settings"), t("Please try again."));
+    } finally {
+      setRideRemindersBusy(false);
+    }
+  };
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.canvas }} contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: insets.bottom + 32, gap: 18 }}>
@@ -91,12 +146,34 @@ export function SettingsScreen({ who, back }: { who: "rider" | "driver"; back: "
         </Card>
       </Animated.View>
 
+      {who === "rider" && Platform.OS !== "web" ? (
+        <Animated.View entering={FadeInDown.duration(350).delay(90)}>
+          <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: colors.greenSoft, alignItems: "center", justifyContent: "center" }}>
+              <Icon name="bell" size={20} color={colors.greenText} />
+            </View>
+            <View style={{ flex: 1, gap: 3 }}>
+              <Txt variant="bodyStrong">{t("Ride reminders")}</Txt>
+              <Txt variant="caption" color="muted">{t("A reminder every 8 hours to book a ride.")}</Txt>
+            </View>
+            <Switch
+              accessibilityLabel={t("Ride reminders")}
+              value={rideRemindersEnabled}
+              disabled={!rideRemindersReady || rideRemindersBusy}
+              onValueChange={toggleRideReminders}
+              trackColor={{ false: colors.line, true: colors.green }}
+              thumbColor={colors.paper}
+            />
+          </Card>
+        </Animated.View>
+      ) : null}
+
       {/* About */}
       <Animated.View entering={FadeInDown.duration(350).delay(120)} style={{ gap: 10 }}>
         <Txt variant="heading">{t("About")}</Txt>
         <Group>
-          <SettingRow icon="help" tone="mosque" title={who === "driver" ? t("Driver support") : t("Help and support")} detail={BRAND.supportPhone}
-            onPress={() => Linking.openURL(`tel:${BRAND.supportPhone.replace(/\s/g, "")}`)} />
+          <SettingRow icon="help" tone="mosque" title={who === "driver" ? t("Driver support") : t("Help and support")} detail={BRAND.supportPhones}
+            onPress={() => Linking.openURL(`tel:${BRAND.supportPhone}`)} />
           <SettingRow icon="shield" tone="green" title={t("Your data")} detail={t("Kept private. Only Caliphate Rides staff can see it.")} />
           <SettingRow icon="info" tone="school" title={BRAND.name} detail={t("Version {0}", version)} />
         </Group>
