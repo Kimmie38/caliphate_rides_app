@@ -72,7 +72,7 @@ export default function Account() {
         <SettingRow icon="work" title={t("Work")} tone="gov" detail={saved.work?.name ?? t("Set your work address")} onPress={() => router.push({ pathname: "/ride/search", params: { saveAs: "work" } })} />
         <SettingRow icon="user" title={t("Profile")} tone="green" detail={t("Name and phone number")} onPress={() => router.push("/profile")} />
         <SettingRow icon="settings" title={t("Settings")} tone="school" detail={t("Language: {0} · Appearance", lang === "ha" ? "Hausa" : "English")} onPress={() => router.push("/settings")} />
-        <SettingRow icon="people" title={t("Trusted contacts")} tone="health" detail={t("Family who can follow your trips live")} onPress={() => appAlert(t("Trusted contacts"), t("Adding contacts arrives with the backend. For now, use Share trip during a ride."))} />
+        <SettingRow icon="people" title={t("Trusted contacts")} tone="health" detail={t("Family who can follow your trips live")} onPress={() => appAlert(t("Trusted contacts"), t("Use Share trip during a ride with trusted contacts."))} />
       </Group>
       <Group>
         <SettingRow icon="help" title={t("Help")} tone="mosque" detail={t("Call support on {0}", BRAND.supportPhones)} onPress={() => Linking.openURL(`tel:${BRAND.supportPhone}`)} />
